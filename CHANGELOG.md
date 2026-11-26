@@ -6,13 +6,22 @@ number moves when only this bridge, its snapshots or its documentation change.
 The hosted endpoint is updated in place, so a client always talks to the
 current server whatever version of the bridge it runs.
 
+## 2026-11-26 — 1.5.2
+
+- The server corrected how it states the window of `request_label_void`: a
+  request is accepted while the session is live (30 days from its creation),
+  not 30 days from the checkout, which a session never reaches. A request the
+  operator could not be told about is now refused (`void_request_failed`)
+  instead of being left on file. Snapshots (`tools.json`, `server-card.json`)
+  re-taken; README and `GEMINI.md` say the same.
+
 ## 2026-11-26 — 1.5.1
 
 - The hosted server has three more tools (its own version stays 1.5.0):
   `list_checkout_sessions` (the checkout sessions created under your OAuth
   client; the one tool that needs a bearer token), `resend_label_email` (the
   label email again, to the buyer's own address) and `request_label_void` (a
-  request to void an unused label within 30 days of the checkout; an operator
+  request to void an unused label while its session is live; an operator
   decides it). None of them calls a carrier or spends quote allowance.
 - `get_refund_status` reports a void request: `under_review` with the reason
   `void_request`, and `void_requested_at`.

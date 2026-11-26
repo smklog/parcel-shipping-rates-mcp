@@ -33,8 +33,8 @@ Eight more answer without a carrier call or quote allowance:
   buyer's own address, never one you choose; at most three per order in 24
   hours.
 - `request_label_void` with the `session_id` files a request to void an unused
-  label within 30 days of the checkout. An SMKlog operator decides it; no money
-  moves through the tool.
+  label while its session is live (30 days from its creation). An SMKlog
+  operator decides it; no money moves through the tool.
 
 Origins are always in the United States. Quotes are limited per hour per
 caller; do not loop on the same parcel. Prices are all-in customer amounts.
