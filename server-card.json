@@ -43,7 +43,7 @@
  ],
  "authentication": {
   "required": false,
-  "note": "No key and no account for quoting, tracking or the price index. Rate limited per client."
+  "note": "No key and no account for quoting, tracking or the price index. Rate limited per client. One tool, list_checkout_sessions, needs a bearer token from /oauth/token, which any agent gets by registering a client itself at /oauth/register."
  },
  "keywords": [
   "shipping",
@@ -126,7 +126,7 @@
   {
    "name": "get_refund_status",
    "title": "Refund status of a checkout session",
-   "description": "Says whether the payment behind a create_checkout_link session was refunded, how much and why. Status: not_paid (nothing to refund), none (paid, not refunded), requested (a refund is under way), under_review (an unused non-USPS label, decided by an operator), declined (the label was scanned, so the carrier refused the refund), partially_refunded or refunded; with amount_paid, amount_refunded, reason (unused_label: the automatic refund of a never-scanned label; other) and the refund policy in force. Unused USPS labels are refunded automatically; this tool only reads, it never starts a refund. SMKlog records only: no carrier call, no quote allowance.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link; no order id or email works.\n- An unknown, malformed or expired id answers session_not_found.\n- It reports on the checkout get_checkout_status reports.\n- No names, addresses, emails or card details.\n- 60 checks an hour per client, shared with get_checkout_status.",
+   "description": "Says whether the payment behind a create_checkout_link session was refunded, how much and why. Status: not_paid (nothing to refund), none (paid, not refunded), requested (a refund is under way), under_review (an operator decides: an unused non-USPS label or a request_label_void request), declined (the label was scanned; the carrier refused), partially_refunded or refunded; with amount_paid, amount_refunded, reason (unused_label: the automatic refund of a never-scanned label; void_request; other) and the refund policy in force. Unused USPS labels are refunded automatically; this tool only reads, it never starts a refund. SMKlog records only: no carrier call, no quote allowance.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link; no order id or email works.\n- An unknown or expired id answers session_not_found.\n- It reports on the checkout get_checkout_status reports.\n- No names, addresses, emails or card details.\n- 60 checks an hour per client, shared with get_checkout_status.",
    "annotations": {
     "title": "Refund status of a checkout session",
     "readOnlyHint": true,
@@ -141,6 +141,42 @@
    "description": "Cancels a create_checkout_link session the human has not opened yet: its handoff link stops binding a checkout, and get_checkout_status answers session_cancelled from then on. Nothing has been paid at that stage, so nothing is refunded and no human is needed. Once the human opens checkout the call is refused with session_in_checkout and the checkout stands: an unpaid one expires on its own, a paid one is refunded by SMKlog support and get_refund_status follows it. Idempotent: cancelling a cancelled session answers the same. No carrier call, no quote allowance.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link.\n- An unknown, malformed or expired id answers session_not_found.\n- From checkout_started on: session_in_checkout, and nothing changes.\n- To try again, call create_checkout_link for a new session.\n- 60 calls an hour per client, shared with get_checkout_status.",
    "annotations": {
     "title": "Cancel a checkout session",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_checkout_sessions",
+   "title": "List your checkout sessions",
+   "description": "Lists the create_checkout_link sessions made under your OAuth client, newest first: each with its status (awaiting_checkout, checkout_started, paid, label_ready, delivered, refunded or cancelled), amount, service, the item and ZIP codes you sent, the order_id once a checkout exists and the tracking number once the label does. Use it to find a session_id you no longer hold, or as a list of past labels; for one session you know, call get_checkout_status. SMKlog records only: no carrier call, no quote allowance.\n\nParameter rules:\n- Needs a bearer token on the MCP connection (Authorization: Bearer, from /oauth/token; register a client at /oauth/register). Without one it answers token_required.\n- Only sessions created while that token was sent are listed.\n- limit is 1 to 50, default 20; pass next_cursor as cursor for the next page, null means the end.\n- Sessions live 30 days; expired ones are not listed.\n- No names, street addresses or emails.\n- 60 calls an hour per client, shared with get_checkout_status.",
+   "annotations": {
+    "title": "List your checkout sessions",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "resend_label_email",
+   "title": "Send the label email again",
+   "description": "Sends the shipping-label email again to the buyer of a create_checkout_link session: the message SMKlog sent when the label was bought, with the link that opens and prints the label, the tracking number and the order status page. Use it when the human says the label email never arrived or was lost. It goes only to the email address the buyer typed at checkout; the agent cannot choose or see that address and gets no label file or link back. It creates, changes and voids nothing; get_checkout_status is where the tracking number is read.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link.\n- Works from label_ready on. Earlier it answers label_not_ready, after a refund label_refunded.\n- At most 3 emails per order in 24 hours, then label_email_limit.\n- dry_run true checks everything and sends nothing.\n- An unknown or expired id answers session_not_found.\n- 60 calls an hour per client, shared with get_checkout_status.",
+   "annotations": {
+    "title": "Send the label email again",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "request_label_void",
+   "title": "Ask to void an unused label",
+   "description": "Files a request with SMKlog to void the paid shipping label behind a create_checkout_link session and refund it, for a label that will not be used (wrong address, sale called off). It only files the request: an SMKlog operator checks the carrier and then refunds the card by hand. No money moves through this tool; get_refund_status reports under_review while the request is open, then the outcome. Not cancel_checkout_link, which withdraws a link nobody has paid. Unused USPS labels are also refunded automatically after a few days without a scan.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link.\n- Accepted within 30 days of the checkout and before the carrier scans the label; otherwise void_window_closed or label_in_use.\n- No label yet: label_not_ready. Already refunded: already_refunded.\n- Repeating it returns the same request (already_requested true).\n- dry_run true checks eligibility and files nothing.\n- 60 calls an hour per client, shared with get_checkout_status.",
+   "annotations": {
+    "title": "Ask to void an unused label",
     "readOnlyHint": false,
     "destructiveHint": true,
     "idempotentHint": true,

@@ -1,6 +1,6 @@
 # SMKlog Parcel Shipping Rates
 
-Ten tools on one remote server, no credentials:
+Thirteen tools on one remote server; twelve need no credentials:
 
 1. `get_parcel_quote` first. Give the item in plain words (brand and model help),
    the US origin ZIP, and the destination: a US ZIP, or a postal code plus
@@ -14,7 +14,7 @@ Ten tools on one remote server, no credentials:
 4. `track_parcel` with a tracking number for scan events on SMKlog labels.
 5. `get_price_index` for the monthly reference basket of US parcel prices.
 
-Five more answer without a carrier call or quote allowance:
+Eight more answer without a carrier call or quote allowance:
 
 - `get_refund_status` with the `session_id`: whether the payment was refunded,
   how much and why. It only reads; unused USPS labels are refunded on their own.
@@ -26,6 +26,15 @@ Five more answer without a carrier call or quote allowance:
   2026 winter holidays. Never a guarantee.
 - `get_shipping_restrictions` for what SMKlog will not ship and the battery
   rules the checkout applies.
+- `list_checkout_sessions` lists the sessions created under your OAuth client.
+  It needs a bearer token on the connection and answers `token_required`
+  without one.
+- `resend_label_email` with the `session_id` sends the label email again to the
+  buyer's own address, never one you choose; at most three per order in 24
+  hours.
+- `request_label_void` with the `session_id` files a request to void an unused
+  label within 30 days of the checkout. An SMKlog operator decides it; no money
+  moves through the tool.
 
 Origins are always in the United States. Quotes are limited per hour per
 caller; do not loop on the same parcel. Prices are all-in customer amounts.

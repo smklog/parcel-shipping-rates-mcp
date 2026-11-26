@@ -6,6 +6,22 @@ number moves when only this bridge, its snapshots or its documentation change.
 The hosted endpoint is updated in place, so a client always talks to the
 current server whatever version of the bridge it runs.
 
+## 2026-11-26 — 1.5.1
+
+- The hosted server has three more tools (its own version stays 1.5.0):
+  `list_checkout_sessions` (the checkout sessions created under your OAuth
+  client; the one tool that needs a bearer token), `resend_label_email` (the
+  label email again, to the buyer's own address) and `request_label_void` (a
+  request to void an unused label within 30 days of the checkout; an operator
+  decides it). None of them calls a carrier or spends quote allowance.
+- `get_refund_status` reports a void request: `under_review` with the reason
+  `void_request`, and `void_requested_at`.
+- Snapshots (`initialize.json`, `tools.json`, `server-card.json`) re-taken from
+  the live server; the bridge test expects the thirteen tools.
+- README, `GEMINI.md`, `gemini-extension.json` and `SECURITY.md` describe the
+  new tools and the one tool that takes a token. The bridge itself is
+  unchanged: it reads and sends no credentials.
+
 ## 2026-11-07 — 1.5.0
 
 - The hosted server is 1.5.0, with five more tools: `get_refund_status`,

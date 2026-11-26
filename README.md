@@ -62,6 +62,9 @@ person both numbers.
 | **`get_price_index`** | The monthly SMKlog parcel price index: six common boxes (1–20 lb) from Newark, NJ to five US cities, repriced through the same live pipeline that prices real shipments. Reading it spends no quote allowance. |
 | **`get_refund_status`** | Whether the payment behind a checkout session was refunded, how much and why: `not_paid`, `none`, `requested`, `under_review`, `declined`, `partially_refunded` or `refunded`. Unused USPS labels are refunded automatically; this tool only reads and never starts a refund. |
 | **`cancel_checkout_link`** | Cancels a checkout session the human has not opened yet, so its link stops binding a checkout. Nothing has been paid at that stage, so nothing is refunded; once the human opens checkout the call is refused with `session_in_checkout` and the checkout stands. |
+| **`list_checkout_sessions`** | The checkout sessions created under your OAuth client, newest first, a page at a time: status, amount, service, the item and ZIP codes you sent, the order id once a checkout exists and the tracking number once the label does. The one tool that needs a bearer token (see Connect). |
+| **`resend_label_email`** | Sends the shipping-label email again to the buyer of a checkout session: to the address typed at checkout and to no other, so the caller neither chooses nor sees it. At most three per order in 24 hours; `dry_run` checks without sending. |
+| **`request_label_void`** | Files a request to void a paid label that will not be used and refund it, within 30 days of the checkout and before the carrier scans it. A request only: an SMKlog operator checks the carrier and refunds by hand, so no money moves through the tool. `get_refund_status` reports `under_review` while it is open. |
 | **`calculate_billable_weight`** | The weight USPS, UPS and FedEx bill for a box: dimensional weight (L × W × H ÷ 139) against actual weight, rounded as each carrier rounds, and the parcel limits it meets. A calculation only: no carrier call, no quote allowance. |
 | **`get_holiday_shipping_deadlines`** | The carriers' own send-by dates for delivery by the 2026 winter holidays (USPS by Dec 25, FedEx by Dec 24), each marked `on_track` or `too_late` for today, with the page each date was read from. UPS publishes no fixed dates. Never a guarantee. |
 | **`get_shipping_restrictions`** | What SMKlog will not ship and what ships only with conditions, including the lithium battery rules the checkout applies. A policy reference, not a verdict on one item: the quote and the checkout check each item by name. |
@@ -107,7 +110,13 @@ adjustments. An agent cannot spend someone's money through this server.
 }
 ```
 
-No key, no OAuth, no signup. All ten tools are open.
+No key, no OAuth, no signup: twelve of the thirteen tools are open.
+`list_checkout_sessions` alone needs a bearer token, because the list is scoped
+to an OAuth client. Register a client yourself at
+`POST https://quote-api.smklog.com/oauth/register`, exchange it at
+`/oauth/token`, and send `Authorization: Bearer <token>` on the connection, both
+when you create sessions and when you list them
+([auth.md](https://smklog.com/auth.md)). A token lives one hour.
 
 ### Over stdio
 
@@ -166,8 +175,11 @@ The bridge reads three optional environment variables and nothing else:
 
 ### Secrets and keys
 
-There are none to configure. The server takes no API key, token or account,
-and the bridge reads no credentials. Do not put carrier, payment or other API
+There are none to configure. Twelve of the thirteen tools take no API key,
+token or account, and the bridge reads and sends no credentials. The one tool
+that needs a bearer token, `list_checkout_sessions`, therefore answers
+`token_required` through this bridge; it is meant for a client that connects
+over HTTP with its own token. Do not put carrier, payment or other API
 keys into the client config for this server: nothing reads them, and a config
 file is the wrong place to keep a secret. Carrier and payment credentials live
 only on the server side.

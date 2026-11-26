@@ -33,10 +33,15 @@ Docker image.
 
 ## Design notes that limit exposure
 
-- No secrets anywhere. The server needs no API key, token or account, and the
-  bridge reads none. Carrier and payment credentials live only on the server
-  side and never reach a client.
-- Nothing here can spend money. `create_checkout_link` returns a URL; a person
-  opens it, confirms the contents and pays on the smklog.com checkout.
+- No secrets in this repository or in the bridge. Twelve of the server's
+  thirteen tools need no API key, token or account; one,
+  `list_checkout_sessions`, takes an OAuth bearer token that a client sends
+  itself over HTTP. The bridge reads and sends no credentials. Carrier and
+  payment credentials live only on the server side and never reach a client.
+- Nothing here can spend or move money. `create_checkout_link` returns a URL; a
+  person opens it, confirms the contents and pays on the smklog.com checkout.
+  `request_label_void` only files a request that an SMKlog operator decides,
+  and `resend_label_email` sends the label email to the address the buyer gave
+  at checkout, at most three times per order in 24 hours.
 - All traffic is HTTPS. The bridge talks to one endpoint, set by
   `SMKLOG_MCP_URL`.
