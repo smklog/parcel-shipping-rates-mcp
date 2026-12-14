@@ -1,7 +1,7 @@
 {
   "name": "smklog-parcel-shipping-rates",
-  "version": "1.5.2",
-  "description": "Live USPS, UPS, FedEx and DHL parcel rates from the US (domestic, Canada, UK, Germany, Australia) from a plain-words item description, plus checkout links, checkout and refund status, a label email resend, a void request for an unused label, tracking, billable weight, holiday send-by dates and shipping restrictions. No API key; one tool, the list of your own sessions, takes an OAuth token.",
+  "version": "1.5.3",
+  "description": "Live USPS, UPS, FedEx and DHL parcel rates from the US (domestic, Canada, UK, Germany, Australia) from a plain-words item description, plus overnight and two-day rates by class, checkout links, checkout and refund status, carrier pickup and drop-off pages for a bought label, a label email resend, a void request for an unused label, tracking, billable weight, holiday send-by dates and shipping restrictions. No API key; one tool, the list of your own sessions, takes an OAuth token.",
   "mcpServers": {
     "smklog-parcel-shipping-rates": {
       "httpUrl": "https://quote-api.smklog.com/mcp",

@@ -68,6 +68,8 @@ person both numbers.
 | **`calculate_billable_weight`** | The weight USPS, UPS and FedEx bill for a box: dimensional weight (L × W × H ÷ 139) against actual weight, rounded as each carrier rounds, and the parcel limits it meets. A calculation only: no carrier call, no quote allowance. |
 | **`get_holiday_shipping_deadlines`** | The carriers' own send-by dates for delivery by the 2026 winter holidays (USPS by Dec 25, FedEx by Dec 24), each marked `on_track` or `too_late` for today, with the page each date was read from. UPS publishes no fixed dates. Never a guarantee. |
 | **`get_shipping_restrictions`** | What SMKlog will not ship and what ships only with conditions, including the lithium battery rules the checkout applies. A policy reference, not a verdict on one item: the quote and the checkout check each item by name. |
+| **`get_rates_by_speed`** | Faster services for a parcel already quoted: the ones the carrier itself delivers the next business day (`overnight`) or within two business days (`two_day`), cheapest first, with the carrier's delivery date and hour where it sends one. Takes the `quote_id` from `get_parcel_quote` and returns a new one, so `create_checkout_link` opens the checkout on the same class. Dates and hours are the carrier's own estimates, never an SMKlog guarantee. Counts as a quote. |
+| **`get_pickup_options`** | How the parcel behind a checkout session gets to the carrier once its label exists: the carrier's own page for booking a pickup at the door, its drop-off locator and the tracking number that page asks for (USPS, UPS or FedEx labels). SMKlog books no pickup and charges nothing for one. Reads SMKlog's own records only: no carrier call, no quote allowance. |
 
 ## Things worth knowing before you wire it in
 
@@ -110,7 +112,7 @@ adjustments. An agent cannot spend someone's money through this server.
 }
 ```
 
-No key, no OAuth, no signup: twelve of the thirteen tools are open.
+No key, no OAuth, no signup: fourteen of the fifteen tools are open.
 `list_checkout_sessions` alone needs a bearer token, because the list is scoped
 to an OAuth client. Register a client yourself at
 `POST https://quote-api.smklog.com/oauth/register`, exchange it at
@@ -175,7 +177,7 @@ The bridge reads three optional environment variables and nothing else:
 
 ### Secrets and keys
 
-There are none to configure. Twelve of the thirteen tools take no API key,
+There are none to configure. Fourteen of the fifteen tools take no API key,
 token or account, and the bridge reads and sends no credentials. The one tool
 that needs a bearer token, `list_checkout_sessions`, therefore answers
 `token_required` through this bridge; it is meant for a client that connects

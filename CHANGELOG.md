@@ -6,6 +6,21 @@ number moves when only this bridge, its snapshots or its documentation change.
 The hosted endpoint is updated in place, so a client always talks to the
 current server whatever version of the bridge it runs.
 
+## 2026-12-14 — 1.5.3
+
+- The hosted server has two more tools (its own version stays 1.5.0):
+  `get_rates_by_speed` (the overnight or two-day services for a parcel already
+  quoted, cheapest first, with the carrier's delivery date and hour; it counts
+  as a quote) and `get_pickup_options` (the carrier's own pickup and drop-off
+  pages for a label that exists; SMKlog books no pickup and charges nothing
+  for one).
+- A checkout link made from a class quote opens the checkout on that class.
+- The thirteen earlier tools are unchanged, in schema and in description.
+- Snapshots (`initialize.json`, `tools.json`, `server-card.json`) re-taken from
+  the live server; the bridge test expects the fifteen tools. README,
+  `GEMINI.md`, `gemini-extension.json` and `SECURITY.md` describe them. The
+  bridge itself is unchanged.
+
 ## 2026-11-26 — 1.5.2
 
 - The server corrected how it states the window of `request_label_void`: a

@@ -14,7 +14,8 @@ const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'smklog-p
 const EXPECTED_TOOLS = [
   'get_parcel_quote', 'create_checkout_link', 'track_parcel', 'get_price_index', 'get_checkout_status',
   'get_refund_status', 'cancel_checkout_link', 'list_checkout_sessions', 'resend_label_email', 'request_label_void',
-  'calculate_billable_weight', 'get_holiday_shipping_deadlines', 'get_shipping_restrictions'
+  'calculate_billable_weight', 'get_holiday_shipping_deadlines', 'get_shipping_restrictions',
+  'get_rates_by_speed', 'get_pickup_options'
 ];
 
 function client(env = {}) {

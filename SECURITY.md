@@ -33,8 +33,8 @@ Docker image.
 
 ## Design notes that limit exposure
 
-- No secrets in this repository or in the bridge. Twelve of the server's
-  thirteen tools need no API key, token or account; one,
+- No secrets in this repository or in the bridge. Fourteen of the server's
+  fifteen tools need no API key, token or account; one,
   `list_checkout_sessions`, takes an OAuth bearer token that a client sends
   itself over HTTP. The bridge reads and sends no credentials. Carrier and
   payment credentials live only on the server side and never reach a client.

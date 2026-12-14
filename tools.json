@@ -1543,6 +1543,295 @@
           }
         }
       }
+    },
+    {
+      "name": "get_rates_by_speed",
+      "title": "Rates for a quoted parcel by delivery speed",
+      "annotations": {
+        "title": "Rates for a quoted parcel by delivery speed",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "description": "Faster services for a parcel already quoted: the ones the carrier itself delivers the next business day (overnight) or within 2 business days (two_day), cheapest first, with the carrier's delivery date and hour where it sends one. get_parcel_quote lists up to five best-value services and rarely an overnight one, so call this when the person names a deadline. Returns a new quote_id: create_checkout_link anchors that list's first rate and its link opens the page on the same class. Dates and hours are the carrier's own estimates for a home address and a parcel handed over on ship_date; never an SMKlog guarantee.\n\nParameter rules:\n- quote_id: from get_parcel_quote, good for 15 minutes; an unknown or expired one answers quote_not_found, so quote again.\n- speed: overnight or two_day; anything else answers invalid_speed.\n- A class no carrier serves on the route: available false, no rates; speed_options still prices the other classes.\n- Counts as a quote: the same 80 calls an hour per client as get_parcel_quote.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "speed"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "description": "The quote_id returned by get_parcel_quote. Valid for 15 minutes."
+          },
+          "speed": {
+            "type": "string",
+            "enum": [
+              "two_day",
+              "overnight"
+            ],
+            "description": "overnight: delivered the next business day. two_day: within 2 business days."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "The services of one delivery class for a parcel already quoted, cheapest first.",
+        "required": [
+          "speed",
+          "available",
+          "rates"
+        ],
+        "properties": {
+          "speed": {
+            "type": "string",
+            "enum": [
+              "two_day",
+              "overnight"
+            ],
+            "description": "The class asked for"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "False when no carrier serves this class on the route; rates is then empty"
+          },
+          "quote_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Handle to this list, valid 15 minutes, for create_checkout_link. Null when unavailable."
+          },
+          "ship_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The day the carriers counted from, YYYY-MM-DD: today, or their next shipping day once they have closed for the day"
+          },
+          "rates": {
+            "type": "array",
+            "description": "Up to seven services, cheapest first",
+            "items": {
+              "type": "object",
+              "required": [
+                "carrier",
+                "service",
+                "amount"
+              ],
+              "properties": {
+                "carrier": {
+                  "type": "string",
+                  "description": "USPS, UPS, FedEx or DHL"
+                },
+                "service": {
+                  "type": "string",
+                  "description": "Service name without the carrier prefix"
+                },
+                "service_label": {
+                  "type": "string",
+                  "description": "Full display name, carrier included"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Checkout total, USD, SMKlog fee inside"
+                },
+                "retail_amount": {
+                  "type": "number",
+                  "description": "Carrier counter price, USD; 0 when not published"
+                },
+                "business_days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Business days in transit from the day the parcel ships, by the carrier's own promise"
+                },
+                "carrier_delivery_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The carrier's delivery date, YYYY-MM-DD, where it sends one; USPS sends none"
+                },
+                "carrier_delivery_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The hour the carrier states for that date, HH:MM; 22:00 or later means by the end of the day"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "ISO currency, USD"
+                }
+              }
+            }
+          },
+          "speed_options": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The cheapest checkout total in each class for this parcel; a class is null when no carrier serves it",
+            "properties": {
+              "any": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The ordinary list",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                }
+              },
+              "two_day": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Within 2 business days",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                }
+              },
+              "overnight": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The next business day",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string",
+            "description": "Whose dates and hours these are"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_pickup_options",
+      "title": "How to hand a labelled parcel to the carrier",
+      "annotations": {
+        "title": "How to hand a labelled parcel to the carrier",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "description": "Says how the parcel behind a create_checkout_link session gets to the carrier once its label exists: the carrier's own page for booking a pickup at the door, its drop-off locator, and the tracking number that page asks for (USPS, UPS or FedEx labels). Call it when get_checkout_status reads label_ready and the person asks how to send the box. SMKlog books no pickup and charges nothing for one: the person books on the carrier's page, where the carrier may charge its own fee, or drops the parcel off for free. Reads SMKlog's own records only: no carrier call, no quote allowance, nothing changes.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link; an unknown or expired one answers session_not_found.\n- The links come only while status is ready: a label not yet scanned by the carrier.\n- Other statuses carry no links: no_label, with_carrier, refunded, unavailable.\n- No names, addresses or emails.\n- 60 checks an hour per client, shared with get_checkout_status.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "pattern": "^as_[A-Za-z0-9-]{8,80}$",
+            "description": "The session_id from create_checkout_link."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "How the parcel behind a checkout session gets to the carrier: the carrier's own pickup page and drop-off locator while the label is still to be handed over.",
+        "required": [
+          "session_id",
+          "status"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "The session asked about"
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SMKlog order id, the reference for support; null before checkout"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_label",
+              "ready",
+              "with_carrier",
+              "refunded",
+              "unavailable"
+            ],
+            "description": "no_label: nothing to hand over yet. ready: the label exists and the carrier has not scanned it. with_carrier: scanned or delivered. refunded: the label must not be used. unavailable: no carrier pages on file for this label."
+          },
+          "carrier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "USPS, UPS or FedEx, once the label exists"
+          },
+          "tracking_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The label's tracking number, which the carrier's pickup page asks for; present only while ready"
+          },
+          "pickup_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The carrier's own page for booking a pickup at the door; present only while ready"
+          },
+          "dropoff_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The carrier's own locator of counters and drop boxes, where handing the parcel in is free; present only while ready"
+          },
+          "how": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One sentence on how that carrier collects a labelled parcel, and whether it may charge a fee of its own"
+          },
+          "booked_by_smklog": {
+            "type": "boolean",
+            "description": "Always false: SMKlog books no pickup and takes no payment for one through this operation"
+          },
+          "next": {
+            "type": "string",
+            "description": "What, if anything, to tell the human now"
+          }
+        }
+      }
     }
   ]
 }

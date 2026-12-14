@@ -218,6 +218,30 @@
     "idempotentHint": true,
     "openWorldHint": false
    }
+  },
+  {
+   "name": "get_rates_by_speed",
+   "title": "Rates for a quoted parcel by delivery speed",
+   "description": "Faster services for a parcel already quoted: the ones the carrier itself delivers the next business day (overnight) or within 2 business days (two_day), cheapest first, with the carrier's delivery date and hour where it sends one. get_parcel_quote lists up to five best-value services and rarely an overnight one, so call this when the person names a deadline. Returns a new quote_id: create_checkout_link anchors that list's first rate and its link opens the page on the same class. Dates and hours are the carrier's own estimates for a home address and a parcel handed over on ship_date; never an SMKlog guarantee.\n\nParameter rules:\n- quote_id: from get_parcel_quote, good for 15 minutes; an unknown or expired one answers quote_not_found, so quote again.\n- speed: overnight or two_day; anything else answers invalid_speed.\n- A class no carrier serves on the route: available false, no rates; speed_options still prices the other classes.\n- Counts as a quote: the same 80 calls an hour per client as get_parcel_quote.",
+   "annotations": {
+    "title": "Rates for a quoted parcel by delivery speed",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "get_pickup_options",
+   "title": "How to hand a labelled parcel to the carrier",
+   "description": "Says how the parcel behind a create_checkout_link session gets to the carrier once its label exists: the carrier's own page for booking a pickup at the door, its drop-off locator, and the tracking number that page asks for (USPS, UPS or FedEx labels). Call it when get_checkout_status reads label_ready and the person asks how to send the box. SMKlog books no pickup and charges nothing for one: the person books on the carrier's page, where the carrier may charge its own fee, or drops the parcel off for free. Reads SMKlog's own records only: no carrier call, no quote allowance, nothing changes.\n\nParameter rules:\n- session_id is the as_ plus UUID id from create_checkout_link; an unknown or expired one answers session_not_found.\n- The links come only while status is ready: a label not yet scanned by the carrier.\n- Other statuses carry no links: no_label, with_carrier, refunded, unavailable.\n- No names, addresses or emails.\n- 60 checks an hour per client, shared with get_checkout_status.",
+   "annotations": {
+    "title": "How to hand a labelled parcel to the carrier",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
   }
  ],
  "icons": [
